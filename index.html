@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workbook Ops Platform | Technical Documentation & User Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f7fb;
+            color: #1a2c3e;
+            line-height: 1.5;
+        }
+
+        .app-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        .nav-sidebar {
+            width: 300px;
+            background: #0a1c2c;
+            color: #e2e8f0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            overflow-y: auto;
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.06);
+            z-index: 10;
+            transition: transform 0.2s ease;
+        }
+
+        .sidebar-brand {
+            padding: 28px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-brand h1 {
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: -0.3px;
+            color: #ffffff;
+        }
+
+        .sidebar-brand p {
+            font-size: 0.7rem;
+            opacity: 0.65;
+            margin-top: 6px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0 16px;
+        }
+
+        .nav-category {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 20px 16px 8px;
+            color: #8ba0ae;
+            font-weight: 600;
+        }
+
+        .nav-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            border-radius: 12px;
+            color: #cbdde9;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            margin-bottom: 4px;
+        }
+
+        .nav-menu a i {
+            width: 22px;
+            font-size: 1.1rem;
+        }
+
+        .nav-menu a:hover {
+            background: rgba(255,255,255,0.08);
+            color: white;
+        }
+
+        .nav-menu .active-nav {
+            background: #2c6280;
+            color: white;
+        }
+
+        /* Main Content */
+        .main-documentation {
+            flex: 1;
+            margin-left: 300px;
+            padding: 32px 44px;
+            max-width: calc(100% - 300px);
+        }
+
+        .doc-card {
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+            margin-bottom: 32px;
+            border: 1px solid #eef2f8;
+            overflow: hidden;
+        }
+
+        .card-title {
+            padding: 20px 28px;
+            border-bottom: 1px solid #edf2f7;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-title h2 {
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: #0f2b3d;
+        }
+
+        .card-title i {
+            font-size: 1.6rem;
+            color: #2c7da0;
+        }
+
+        .card-content {
+            padding: 24px 28px;
+        }
+
+        .code-container {
+            background: #1e2a36;
+            color: #eef4ff;
+            padding: 18px 22px;
+            border-radius: 18px;
+            font-family: 'SF Mono', 'Monaco', monospace;
+            font-size: 0.8rem;
+            overflow-x: auto;
+            margin: 18px 0;
+        }
+
+        .badge-tech {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #eef2ff;
+            color: #1f5e7e;
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .workflow-steps {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin: 20px 0;
+            background: #f9fbfd;
+            padding: 20px;
+            border-radius: 20px;
+        }
+
+        .step-node {
+            flex: 1;
+            min-width: 120px;
+            text-align: center;
+            position: relative;
+        }
+
+        .step-marker {
+            width: 42px;
+            height: 42px;
+            background: white;
+            border: 2px solid #cbdde9;
+            border-radius: 60px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .step-node.completed .step-marker {
+            background: #1f7b5a;
+            border-color: #1f7b5a;
+            color: white;
+        }
+
+        .step-node.active .step-marker {
+            background: #2c7da0;
+            border-color: #2c7da0;
+            color: white;
+        }
+
+        .test-case {
+            background: #fef9e6;
+            border-left: 4px solid #e6b12e;
+            padding: 16px 20px;
+            border-radius: 14px;
+            margin: 16px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.85rem;
+        }
+
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 10px 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f8fafc;
+            font-weight: 600;
+        }
+
+        .receipt-upload-area {
+            background: #f0f6fa;
+            border-radius: 18px;
+            padding: 20px;
+            border: 1px dashed #2c7da0;
+            margin: 16px 0;
+        }
+
+        .footer-doc {
+            border-top: 1px solid #e2edf2;
+            padding-top: 24px;
+            margin-top: 24px;
+            font-size: 0.75rem;
+            text-align: center;
+            color: #5c6f87;
+        }
+
+        @media (max-width: 800px) {
+            .nav-sidebar {
+                transform: translateX(-100%);
+            }
+            .main-documentation {
+                margin-left: 0;
+                max-width: 100%;
+                padding: 20px;
+            }
+            .app-wrapper.mobile-open .nav-sidebar {
+                transform: translateX(0);
+            }
+        }
+
+        .mobile-menu-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #0f2b3d;
+            color: white;
+            border-radius: 40px;
+            padding: 12px 20px;
+            z-index: 1100;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            display: none;
+        }
+
+        @media (max-width: 800px) {
+            .mobile-menu-btn {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-wrapper" id="appWrapper">
+    <aside class="nav-sidebar" id="sidebarNav">
+        <div class="sidebar-brand">
+            <h1><i class="fas fa-layer-group"></i> Workbook Ops</h1>
+            <p>School inventory & fulfillment platform</p>
+        </div>
+        <div class="nav-category"><i class="fas fa-compass"></i> GUIDES</div>
+        <ul class="nav-menu">
+            <li><a href="#tech-stack" class="nav-link" data-target="tech-stack"><i class="fas fa-microchip"></i> Technology Stack</a></li>
+            <li><a href="#database-seed" class="nav-link" data-target="database-seed"><i class="fas fa-database"></i> DB Sync & Seeders</a></li>
+            <li><a href="#school-order" class="nav-link" data-target="school-order"><i class="fas fa-school"></i> School Order Placement</a></li>
+            <li><a href="#admin-sourcing" class="nav-link" data-target="admin-sourcing"><i class="fas fa-user-check"></i> Admin & Stock Sourcing</a></li>
+            <li><a href="#manager-dispatch" class="nav-link" data-target="manager-dispatch"><i class="fas fa-truck-loading"></i> Inventory Manager</a></li>
+            <li><a href="#receipt-upload" class="nav-link" data-target="receipt-upload"><i class="fas fa-receipt"></i> Receipt Upload Workflow</a></li>
+            <li><a href="#live-tracking" class="nav-link" data-target="live-tracking"><i class="fas fa-chart-line"></i> Live Tracking</a></li>
+            <li><a href="#completion" class="nav-link" data-target="completion"><i class="fas fa-check-double"></i> Order Completion</a></li>
+            <li><a href="#env-setup" class="nav-link" data-target="env-setup"><i class="fas fa-terminal"></i> Environment & Run</a></li>
+        </ul>
+        <div class="nav-category"><i class="fas fa-flask"></i> TEST CASES</div>
+        <ul class="nav-menu">
+            <li><a href="#test-data" class="nav-link" data-target="test-data"><i class="fas fa-vial"></i> Reference Test Data</a></li>
+        </ul>
+    </aside>
+    <main class="main-documentation" id="mainContent">
+        <!-- Technology Stack -->
+        <section id="tech-stack" class="doc-card">
+            <div class="card-title"><i class="fas fa-microchip"></i><h2>Technology Stack & Architecture</h2></div>
+            <div class="card-content">
+                <p><strong>Frontend:</strong> React 18 (Create React App) · Material UI v7 · TailwindCSS · Axios · React Router v7 · React Hot Toast · React Icons.<br>
+                <strong>Backend:</strong> Node.js + Express · MySQL2 · bcrypt · JWT · Nodemailer (SMTP).<br>
+                <strong>Database:</strong> MySQL (workbook_school_ops) with branch hierarchy, stock levels, orders, timeline tracking.<br>
+                <strong>Additional scripts:</strong> <code>server/scripts/sync-database.js</code> (schema sync/updates), <code>src/seeders/seeder.js</code> (initial master data).</p>
+                <div>
+                    <span class="badge-tech"><i class="fab fa-react"></i> React 18</span>
+                    <span class="badge-tech"><i class="fab fa-node-js"></i> Express</span>
+                    <span class="badge-tech"><i class="fas fa-database"></i> MySQL</span>
+                    <span class="badge-tech"><i class="fas fa-chart-simple"></i> Stock Sourcing Algo</span>
+                    <span class="badge-tech"><i class="fas fa-cloud-upload-alt"></i> Multer (Receipt upload)</span>
+                </div>
+                <p class="mt-3" style="margin-top: 12px;"><strong>Core business logic:</strong> Admin approval triggers automatic stock sourcing across branches (nearest with sufficient inventory) → Inter-branch transfer → Inventory manager dispatch → Receipt upload & Admin confirmation → Order closure.</p>
+            </div>
+        </section>
+
+        <!-- Database Sync & Seeders -->
+        <section id="database-seed" class="doc-card">
+            <div class="card-title"><i class="fas fa-database"></i><h2>Database Synchronization & Seeders</h2></div>
+            <div class="card-content">
+                <p><code>server/scripts/sync-database.js</code> – runs migrations/table validation on startup; ensures all required tables (orders, transfers, stock, branches, receipts) exist. <code>src/seeders/seeder.js</code> populates initial data: branches (Mumbai, Pune, Delhi, Bangalore), inventory managers (Rajesh Kumar, Sneha Patil), admin users, and sample workbooks.</p>
+                <div class="code-container">
+                    // Run database sync (backend)<br>
+                    npm run db:sync   # executes sync-database.js<br>
+                    // Seed master data<br>
+                    npm run seed      # executes seeder.js (populates branches, stock, roles)
+                </div>
+                <p><strong>Seeded test credentials:</strong> Admin: admin@onmyowntechnology.com / admin123. Inventory managers: rajesh.kumar@onmyowntechnology.com (Mumbai), sneha.patil@onmyowntechnology.com (Pune).</p>
+            </div>
+        </section>
+
+        <!-- School Order Placement -->
+        <section id="school-order" class="doc-card">
+            <div class="card-title"><i class="fas fa-school"></i><h2>School User Dashboard – Order Placement</h2></div>
+            <div class="card-content">
+                <p>School users (e.g., Academic Heights School, Pune) fill order form: Grade, Book Type (Workbook), Category, Term, Workbook Name, Quantity. System calculates total cost (₹50/unit). After clicking "Place Order", order #1001 is created with status "Order Placed".</p>
+                <div class="workflow-steps">
+                    <div class="step-node completed"><div class="step-marker"><i class="fas fa-check"></i></div><div>Order Placed<br><small>10:30 AM</small></div></div>
+                    <div class="step-node"><div class="step-marker">2</div><div>Pending Approval</div></div>
+                </div>
+                <div class="test-case">
+                    <i class="fas fa-flask"></i> <strong>Test Case TC-ORD-01:</strong> School "Pune Public School" places order for 50 Science Workbooks Grade 5 → order created, visible in pending list. Response includes order ID and initial tracking token.
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin & Stock Sourcing -->
+        <section id="admin-sourcing" class="doc-card">
+            <div class="card-title"><i class="fas fa-user-check"></i><h2>Admin Approval & Automatic Stock Sourcing</h2></div>
+            <div class="card-content">
+                <p>Admin dashboard shows pending orders. On approval, stock sourcing algorithm evaluates delivery branch (Pune). If stock insufficient, algorithm scans branch hierarchy: Mumbai (100 units available) selected as source branch. System automatically creates stock transfer (Mumbai → Pune, 50 workbooks). Transfer ID: TRF-101 assigned to Rajesh Kumar (Mumbai manager).</p>
+                <div class="code-container">
+                    [Algorithm Output]: Pune needs 50, stock=20 → insufficient.<br>
+                    ✓ Mumbai warehouse: 100 units → SOURCE SELECTED<br>
+                    ✓ Stock transfer created: FROM Mumbai (Rajesh Kumar) TO Pune (Sneha Patil)
+                </div>
+                <div class="test-case">
+                    <i class="fas fa-vial"></i> <strong>Test Case TC-ADM-05:</strong> Admin approves Order #1001; verify stock_transfer record inserted with status 'in_transit'; source_branch=1 (Mumbai), quantity=50. Order status updates to "Stock Transfer Initiated".
+                </div>
+            </div>
+        </section>
+
+        <!-- Inventory Manager Dispatch -->
+        <section id="manager-dispatch" class="doc-card">
+            <div class="card-title"><i class="fas fa-truck-loading"></i><h2>Inventory Manager (Pune) – Dispatch to School</h2></div>
+            <div class="card-content">
+                <p>After stock transfer is completed (Mumbai manager marks transfer done), Pune inventory manager (Sneha Patil) sees ready-to-dispatch queue. Clicking "Dispatch to School" reduces Pune stock by 50 units and updates order status to "Dispatched". The system logs dispatched by and timestamp.</p>
+                <div class="receipt-upload-area">
+                    <i class="fas fa-upload"></i> <strong>After dispatch:</strong> The inventory manager can upload a delivery receipt (PDF/Image) to the order. Receipt is stored with metadata (uploaded_by: Sneha Patil, timestamp). Admin later verifies receipt.
+                </div>
+                <div class="test-case">
+                    <i class="fas fa-clipboard-list"></i> <strong>Test Case TC-INV-09:</strong> Login as sneha.patil@... → Dispatch Order #1001 → system deducts Pune stock from 70 to 20, creates timeline event "Dispatched by Sneha Patil". Upload receipt "delivery_note_1001.pdf". Admin verification flag pending.
+                </div>
+            </div>
+        </section>
+
+        <!-- Receipt Upload Workflow (New) -->
+        <section id="receipt-upload" class="doc-card">
+            <div class="card-title"><i class="fas fa-receipt"></i><h2>Receipt Upload & Admin Confirmation</h2></div>
+            <div class="card-content">
+                <p>Once school receives physical order, inventory manager uploads signed delivery receipt (or e-receipt) via dashboard. Admin then reviews the receipt and confirms final delivery. This adds audit trail: receipt_url, confirmed_by, confirmation_date. Order moves to "Delivered & Confirmed" state only after admin verification.</p>
+                <table>
+                    <thead><tr><th>Step</th><th>Role</th><th>Action</th></tr></thead>
+                    <tbody>
+                        <tr><td>1</td><td>Inventory Manager (Pune)</td><td>Upload receipt (JPG/PDF) – captured via Multer, stored in /uploads/receipts</td></tr>
+                        <tr><td>2</td><td>Admin</td><td>Navigate to order details → verify receipt → click "Confirm Receipt & Complete Order"</td></tr>
+                        <tr><td>3</td><td>System</td><td>Final status "Completed (Receipt Verified)", notify school via email</td></tr>
+                    </tbody>
+                </table>
+                <div class="code-container">
+                    // Receipt upload endpoint<br>
+                    POST /api/orders/:orderId/receipt<br>
+                    { file: multipart, uploaded_by: "sneha.patil@..." }<br>
+                    // Admin confirmation<br>
+                    PUT /api/admin/confirm-receipt/:orderId { confirmed_by_admin_id: 1 }
+                </div>
+                <div class="test-case">
+                    <i class="fas fa-check-circle"></i> <strong>Test Case TC-RCP-12:</strong> After dispatch, IM uploads receipt file "receipt_1001.pdf". Admin confirms receipt → order status becomes "Completed with Receipt Validation". Timestamps recorded. School dashboard shows final confirmation.
+                </div>
+            </div>
+        </section>
+
+        <!-- Live Tracking Updates -->
+        <section id="live-tracking" class="doc-card">
+            <div class="card-title"><i class="fas fa-chart-line"></i><h2>Live Order Tracking (School Dashboard)</h2></div>
+            <div class="card-content">
+                <p>School users view real-time timeline with granular updates. Example for Order #1001:</p>
+                <table>
+                    <tr><th>Timestamp</th><th>Event</th><th>Responsible</th></tr>
+                    <tr><td>10:30 AM</td><td>Order Placed</td><td>Academic Heights School</td></tr>
+                    <tr><td>10:35 AM</td><td>Order Approved</td><td>Admin (system)</td></tr>
+                    <tr><td>10:40 AM</td><td>Stock Transfer Created (Mumbai → Pune)</td><td>Auto Algorithm</td></tr>
+                    <tr><td>10:45 AM</td><td>Transfer Completed</td><td>Rajesh Kumar (Mumbai Manager)</td></tr>
+                    <tr><td>11:15 AM</td><td>Dispatched to School</td><td>Sneha Patil (Pune Manager)</td></tr>
+                    <tr><td>11:45 AM</td><td>Receipt Uploaded</td><td>Sneha Patil</td></tr>
+                    <tr><td>12:10 PM</td><td>Receipt Confirmed by Admin</td><td>Admin</td></tr>
+                    <tr><td>12:15 PM</td><td>Order Completed</td><td>System</td></tr>
+                </table>
+                <p><i class="fas fa-chart-simple"></i> Visual progress bar updates automatically via periodic refresh.</p>
+            </div>
+        </section>
+
+        <!-- Order Completion -->
+        <section id="completion" class="doc-card">
+            <div class="card-title"><i class="fas fa-check-double"></i><h2>Final Delivery & Completion Workflow</h2></div>
+            <div class="card-content">
+                <p>Order completion triggers after admin confirms receipt. Delivery details include dispatched by (Sneha Patil), delivered by, source branch Mumbai, delivery branch Pune, and confirmed by admin. School can download final invoice and receipt copy.</p>
+                <div class="receipt-upload-area" style="background:#e9f4e9;">
+                    <i class="fas fa-file-invoice"></i> <strong>Completion summary:</strong> Order #1001 total ₹2,500 | Final status: "Completed - Receipt Verified" | Audit trail: Rajesh Kumar (source manager) → Sneha Patil (dispatch) → Admin verification.
+                </div>
+                <div class="test-case">
+                    <i class="fas fa-clipboard"></i> <strong>Test Case TC-END-21:</strong> End-to-end: place order → approve → stock transfer → dispatch → receipt upload → admin confirm. Verify all branch stock levels updated correctly and receipt URL is accessible. Notifications sent to school email.
+                </div>
+            </div>
+        </section>
+
+        <!-- Environment & Run Commands -->
+        <section id="env-setup" class="doc-card">
+            <div class="card-title"><i class="fas fa-terminal"></i><h2>Environment Variables & Execution Commands</h2></div>
+            <div class="card-content">
+                <p><strong>Frontend .env (project root):</strong></p>
+                <div class="code-container">
+                    REACT_APP_API_BASE=http://localhost:5001<br>
+                    REACT_APP_SUPPORT_EMAIL='admin@onmyowntechnology.com'<br>
+                    REACT_APP_ORG_EMAIL_DOMAIN='onmyowntechnology.com'
+                </div>
+                <p><strong>Backend .env (server folder):</strong></p>
+                <div class="code-container">
+                    PORT=5001<br>
+                    NODE_ENV=development<br>
+                    MYSQL_HOST=localhost<br>
+                    MYSQL_PORT=3306<br>
+                    MYSQL_USER=root<br>
+                    MYSQL_PASSWORD=root<br>
+                    MYSQL_DATABASE=workbook_school_ops<br>
+                    BCRYPT_SALT_ROUNDS=10<br>
+                    ADMIN_SEED_EMAILS=admin@onmyowntechnology.com<br>
+                    ADMIN_SEED_PASSWORD=admin123<br>
+                    SMTP_SERVER=smtp.gmail.com<br>
+                    SMTP_PORT=587<br>
+                    SMTP_USERNAME=omo_developer@onmyowntechnology.com<br>
+                    SMTP_PASSWORD=jydrbsueeyjcfoql<br>
+                    FROM_EMAIL=omo_developer@onmyowntechnology.com
+                </div>
+                <p><strong>Installation & Start:</strong></p>
+                <div class="code-container">
+                    npm install<br>
+                    npm run db:sync      # sync database schema<br>
+                    npm run seed         # load initial branches, managers, stock<br>
+                    npm run dev          # concurrently runs backend (port 5001) + frontend (3000)
+                </div>
+                <p>Additional scripts: <code>server/scripts/sync-database.js</code> ensures receipt tables exist; <code>src/seeders/seeder.js</code> seeds test branch managers and default inventory.</p>
+            </div>
+        </section>
+
+        <!-- Test Data Reference -->
+        <section id="test-data" class="doc-card">
+            <div class="card-title"><i class="fas fa-vial"></i><h2>Test Cases & Personas Reference</h2></div>
+            <div class="card-content">
+                <p><strong>Pre-seeded test personas (from seeder.js):</strong></p>
+                <table>
+                    <thead><tr><th>Role</th><th>Name</th><th>Email</th><th>Branch / Access</th></tr></thead>
+                    <tbody>
+                        <tr><td>Admin</td><td>System Administrator</td><td>admin@onmyowntechnology.com</td><td>Global approval & receipt confirmation</td></tr>
+                        <tr><td>Inventory Manager</td><td>Rajesh Kumar</td><td>rajesh.kumar@onmyowntechnology.com</td><td>Mumbai Branch (source manager)</td></tr>
+                        <tr><td>Inventory Manager</td><td>Sneha Patil</td><td>sneha.patil@onmyowntechnology.com</td><td>Pune Branch (dispatch & receipt upload)</td></tr>
+                        <tr><td>School User</td><td>Academic Heights School</td><td>renu.bhandari@onmyowntechnology.com</td><td>Order placement, live tracking</td></tr>
+                    </tbody>
+                </table>
+                <div class="test-case">
+                    <i class="fas fa-flask"></i> <strong>Edge test case:</strong> When Pune branch has zero stock but multiple source branches (Mumbai, Delhi), algorithm selects the nearest with highest available quantity. All transfers logged with tracking IDs.
+                </div>
+                <p><strong>Receipt upload test scenario:</strong> Sneha Patil uploads a dummy receipt (test_receipt.pdf). Admin verifies using endpoint. Order status changes to "Completed (Receipt Verified)".</p>
+            </div>
+        </section>
+
+        <div class="footer-doc">
+            <i class="fas fa-cogs"></i> Workbook Operations Platform — Full lifecycle management with automated sourcing, receipt validation, and comprehensive tracking. Version 2.0
+        </div>
+    </main>
+</div>
+<div class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i> Navigation</div>
+
+<script>
+    const sidebar = document.getElementById('sidebarNav');
+    const wrapper = document.getElementById('appWrapper');
+    const mobileBtn = document.getElementById('mobileMenuBtn');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    function closeMobileNav() {
+        if (window.innerWidth <= 800) {
+            wrapper.classList.remove('mobile-open');
+        }
+    }
+
+    mobileBtn.addEventListener('click', () => {
+        wrapper.classList.toggle('mobile-open');
+    });
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const targetId = link.getAttribute('data-target');
+            const targetSection = document.getElementById(targetId);
+            if (targetSection) {
+                targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                closeMobileNav();
+            }
+            navLinks.forEach(l => l.classList.remove('active-nav'));
+            link.classList.add('active-nav');
+        });
+    });
+
+    window.addEventListener('scroll', () => {
+        let current = '';
+        const sections = document.querySelectorAll('section');
+        const scrollPos = window.scrollY + 120;
+        sections.forEach(section => {
+            const top = section.offsetTop;
+            const bottom = top + section.offsetHeight;
+            if (scrollPos >= top && scrollPos < bottom) {
+                current = section.getAttribute('id');
+            }
+        });
+        navLinks.forEach(link => {
+            link.classList.remove('active-nav');
+            if (link.getAttribute('data-target') === current) {
+                link.classList.add('active-nav');
+            }
+        });
+    });
+    document.querySelector('.nav-link').classList.add('active-nav');
+</script>
+</body>
+</html>
